@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>개발자 포트폴리오</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <link rel="stylesheet" href="css/style.css" />
+  <script src="js/main.js" defer></script>
+</head>
+<body>
+  <header id="top" class="site-header">
+    <nav class="navbar container" aria-label="메인 네비게이션">
+      <a href="#hero" class="logo">DevPortfolio</a>
+
+      <button type="button" id="hamburgerBtn" class="hamburger-btn" aria-label="메뉴 열기" aria-expanded="false">
+        <i class="fa-solid fa-bars" aria-hidden="true"></i>
+      </button>
+
+      <ul id="navMenu" class="nav-menu">
+        <li><a href="#about" class="nav-link">About</a></li>
+        <li><a href="#skills" class="nav-link">Skills</a></li>
+        <li><a href="#projects" class="nav-link">Projects</a></li>
+        <li><a href="#contact" class="nav-link">Contact</a></li>
+        <li>
+          <button type="button" id="themeToggleBtn" class="theme-btn" aria-label="다크 모드 전환">
+            <i class="fa-solid fa-moon" aria-hidden="true"></i>
+            <span id="themeLabel">다크 모드</span>
+          </button>
+        </li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+    <section id="hero" class="hero-section">
+      <div class="container hero-content">
+        <p class="hero-eyebrow">Frontend &amp; Full-Stack Learner</p>
+        <h1 class="hero-title">안녕하세요, 웹의 동작 원리를 탐구하는 개발자입니다.</h1>
+        <p class="hero-description">
+          순수 HTML, CSS, JavaScript로 이벤트 흐름과 상태 기반 UI를 구현하고, 실제 데이터 연동을 통해 안정적인 웹 서비스를 만듭니다.
+        </p>
+        <div class="hero-actions">
+          <a href="#projects" class="btn btn-primary">프로젝트 보기</a>
+          <a href="#contact" class="btn btn-secondary">연락하기</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="about" class="section about-section">
+      <div class="container">
+        <h2 class="section-title">About</h2>
+        <div class="about-grid">
+          <div class="about-image-wrap">
+            <img src="images/profile.jpg" alt="개발자 프로필 사진" class="profile-img" />
+          </div>
+          <div class="about-text">
+            <h3>문제 해결 과정을 구조화하는 개발자</h3>
+            <p>
+              프레임워크 뒤에 숨겨진 브라우저의 이벤트 처리, DOM 갱신, 비동기 상태 관리를 직접 구현하며 기초 체력을 다지고 있습니다.
+            </p>
+            <p>
+              작은 기능 하나라도 사용자 입력부터 화면 반영까지의 흐름을 명확히 설계하여 유지보수하기 쉬운 코드를 지향합니다.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="skills" class="section skills-section">
+      <div class="container">
+        <h2 class="section-title">Skills</h2>
+        <ul class="skills-list">
+          <li class="skill-card">
+            <i class="fa-brands fa-html5 skill-icon" aria-hidden="true"></i>
+            <h3>HTML5</h3>
+            <p>시맨틱 마크업, 접근성 속성, 폼 구조 설계</p>
+          </li>
+          <li class="skill-card">
+            <i class="fa-brands fa-css3-alt skill-icon" aria-hidden="true"></i>
+            <h3>CSS3</h3>
+            <p>CSS 변수, Flexbox, Grid, 모바일 퍼스트 반응형 레이아웃</p>
+          </li>
+          <li class="skill-card">
+            <i class="fa-brands fa-js skill-icon" aria-hidden="true"></i>
+            <h3>JavaScript (ES6+)</h3>
+            <p>DOM 제어, 이벤트 위임/핸들링, 비동기 fetch, 상태 관리</p>
+          </li>
+          <li class="skill-card">
+            <i class="fa-brands fa-git-alt skill-icon" aria-hidden="true"></i>
+            <h3>Git &amp; GitHub</h3>
+            <p>버전 관리, 브랜치 워크플로우, GitHub Pages 배포</p>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="projects" class="section projects-section">
+      <div class="container">
+        <h2 class="section-title">Projects</h2>
+        <p class="section-subtitle">GitHub 공개 저장소 데이터를 실시간으로 불러옵니다.</p>
+
+        <div id="projectsStatus" class="status-box" role="status" aria-live="polite"></div>
+        <div id="projectsGrid" class="projects-grid"></div>
+      </div>
+    </section>
+
+    <section id="contact" class="section contact-section">
+      <div class="container">
+        <h2 class="section-title">Contact</h2>
+        <form id="contactForm" class="contact-form" novalidate>
+          <div class="form-group">
+            <label for="userName">이름</label>
+            <input type="text" id="userName" name="userName" placeholder="홍길동" autocomplete="name" />
+            <small id="nameError" class="error-msg" aria-live="polite"></small>
+          </div>
+
+          <div class="form-group">
+            <label for="userEmail">이메일</label>
+            <input type="email" id="userEmail" name="userEmail" placeholder="name@example.com" autocomplete="email" />
+            <small id="emailError" class="error-msg" aria-live="polite"></small>
+          </div>
+
+          <div class="form-group">
+            <label for="userMessage">메시지</label>
+            <textarea id="userMessage" name="userMessage" rows="5" placeholder="문의 내용을 입력하세요."></textarea>
+            <small id="messageError" class="error-msg" aria-live="polite"></small>
+          </div>
+
+          <button type="submit" class="btn btn-primary">메시지 보내기</button>
+          <p id="formSuccess" class="success-msg" role="status" aria-live="polite"></p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>&copy; <span id="currentYear">2026</span> DevPortfolio. All rights reserved.</p>
+      <div class="social-links">
+        <a href="https://github.com" target="_blank" rel="noopener noreferrer" aria-label="GitHub 저장소">
+          <i class="fa-brands fa-github" aria-hidden="true"></i>
+        </a>
+        <a href="https://www.linkedin.com" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn 프로필">
+          <i class="fa-brands fa-linkedin" aria-hidden="true"></i>
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <button type="button" id="scrollTopBtn" class="scroll-top-btn" aria-label="페이지 맨 위로 이동">
+    <i class="fa-solid fa-arrow-up" aria-hidden="true"></i>
+  </button>
+</body>
+</html>
