@@ -1,7 +1,8 @@
 HTML, CSS, Vanilla JavaScript만을 사용해 제작한 반응형 <나를 소개하는 웹페이지 처음부터 만들기> 미션웹사이트입니다.
 
 GitHub Pages 배포 주소 확인 및 열기 링크
-https://cjh82062954-eng.github.io/AI-SW-Basic/
+배포된 포트폴리오 보기
+[포트폴리오 웹사이트 바로가기](https://cjh82062954-eng.github.io/AI-SW-Basic/)
 
 >주요 기능
 - 시맨틱 웹 구조: `header`, `nav`, `main`, `section`, `article`, `footer` 태그 적용
