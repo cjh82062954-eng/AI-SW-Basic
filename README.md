@@ -5,6 +5,8 @@ HTML, CSS, Vanilla JavaScript만을 사용해 제작한 반응형 <나를 소개
 
 [포트폴리오 웹사이트 바로가기](https://cjh82062954-eng.github.io/AI-SW-Basic/)
 
+>모바일 접속 링크
+https://cjh82062954-eng.github.io/AI-SW-Basic/
 
 >주요 기능
 - 시맨틱 웹 구조: `header`, `nav`, `main`, `section`, `article`, `footer` 태그 적용
