@@ -16,13 +16,8 @@ HTML, CSS, Vanilla JavaScript만을 사용해 제작한 반응형 <나를 소개
 
 >라이트 모드
 <img width="1919" height="912" alt="image" src="https://github.com/user-attachments/assets/b8667d35-6295-4281-9d88-656aec436549" />
-<img width="1919" height="909" alt="image" src="https://github.com/user-attachments/assets/fc41efbd-098e-45b6-8075-f187a8691ccc" />
-<img width="1912" height="911" alt="image" src="https://github.com/user-attachments/assets/8dae7191-874c-4baa-99ea-33430b596f7d" />
 
->다크 모드
 <img width="1919" height="908" alt="image" src="https://github.com/user-attachments/assets/4bb15522-9f5d-45b4-850b-41966ca1ea13" />
-<img width="1919" height="914" alt="image" src="https://github.com/user-attachments/assets/033cebf2-3e73-49ff-97d0-97874ae99b94" />
-<img width="1919" height="908" alt="image" src="https://github.com/user-attachments/assets/384fdf59-ac4b-424c-b28d-2b996d3d4689" />
 
 -index.html
 웹페이지의 뼈대(구조)
@@ -42,3 +37,29 @@ root와 [data-theme="dark"]에 CSS 변수를 정의해 다크 모드 색상을 �
 -js/main.js
 동적 기능 및 API 연동
 const/let과 addEventListener 기반으로 작성했습니다. ① localStorage를 이용한 다크 모드 저장, ② 모바일 햄버거 메뉴 토글, ③ 스크롤 감지 후 상단 바 스타일 변경 및 맨 위로 가기 버튼 제어, ④ fetch + async/await로 GitHub API 저장소 목록 렌더링(로딩·에러·빈 목록 처리), ⑤ Contact 폼 입력값 검증을 수행합니다.
+
+> 컴포넌트 필요성과 분리 기준
+필요성: 반복 UI 재사용, 역할별 코드 분리로 유지보수성과 가독성 향상.
+분리 기준: 반복되는 UI 단위(카드·입력 묶음), 독립적으로 변하는 상태 영역, 레이아웃/표현/입력 등 책임 차이.
+
+>props vs state & 상태 위치(상향/하향)
+차이: props는 부모가 내려주는 읽기 전용 외부 데이터, state는 컴포넌트 내부에서 변하며 리렌더링을 유발하는 상태.
+위치와 흐름: 여러 곳에서 쓰면 공통 부모로 끌어올리고(Lifting State Up), 데이터는 props로 하향, 이벤트 콜백은 상향으로 전달.
+
+>useEffect 실행·의존성·데이터 요청
+실행 시점: 렌더링 후 브라우저 DOM 반영 뒤 비동기/부수 효과로 실행.
+의존성(deps): 생략 시 매 렌더마다, []면 마운트 시 1회, [a, b]면 a나 b가 바뀔 때 실행(이전 effect 정리 후 새 effect 실행).
+데이터 요청: 외부 API 호출 같은 부수 효과를 다루며, 요청 취소·중복 방지용 클린업과 함께 사용.
+
+> 비동기 상태(로딩/성공/실패/빈 상태) UI 표현
+로딩: 로딩 안내/스피너 표시 및 중복 제출 방지(버튼 비활성화).
+성공: 유효한 데이터 목록이나 완료 메시지 렌더링.
+실패: 오류 메시지와 재시도 버튼 제공.
+빈 상태: 요청은 성공했지만 항목이 없을 때 별도 안내 UI 표시.
+
+>기능 구현 흐름 (라우팅 → 컴포넌트 → 상태 → 이벤트 → 렌더링)
+라우팅: 경로에 맞는 화면/뷰 진입 결정.
+컴포넌트: 화면을 구성하는 UI 단위 배치.
+상태: 데이터 및 로딩/오류/입력 상태 정의.
+이벤트: 사용자 입력·제출이나 마운트 시 핸들러가 실행되어 유효성 검사·요청 후 상태 변경.
+렌더링: 바뀐 상태를 기준으로 DOM을 다시 그려 결과 반영.
