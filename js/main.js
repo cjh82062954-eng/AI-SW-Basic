@@ -4,12 +4,16 @@ const SCROLL_NAV_THRESHOLD = 60;
 const SCROLL_TOP_THRESHOLD = 300;
 const OBSERVER_THRESHOLD = 0.2;
 
+// cjh82062954@gmail.com 으로 바로 수신되는 FormSubmit AJAX 엔드포인트
+const FORM_ENDPOINT = "https://formsubmit.co/ajax/cjh82062954@gmail.com";
+
 const state = {
   theme: "light",
   isMenuOpen: false,
   projectsStatus: "idle", // "idle" | "loading" | "success" | "error" | "empty"
   projects: [],
   errorMessage: "",
+  isSubmitting: false,
 };
 
 const htmlElement = document.documentElement;
@@ -23,6 +27,7 @@ const scrollTopBtn = document.querySelector("#scrollTopBtn");
 const projectsStatusEl = document.querySelector("#projectsStatus");
 const projectsGridEl = document.querySelector("#projectsGrid");
 const contactForm = document.querySelector("#contactForm");
+const submitBtn = contactForm ? contactForm.querySelector('button[type="submit"]') : null;
 const nameInput = document.querySelector("#userName");
 const emailInput = document.querySelector("#userEmail");
 const messageInput = document.querySelector("#userMessage");
@@ -206,7 +211,7 @@ const fetchGitHubProjects = async () => {
   }
 };
 
-// 7. Form Validation
+// 7. Form Validation & Real Email Delivery
 const isValidEmail = (value) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
 
 const validateName = () => {
@@ -250,17 +255,66 @@ const validateMessage = () => {
   return true;
 };
 
-const handleFormSubmit = (event) => {
+const setSubmittingState = (submitting) => {
+  state.isSubmitting = submitting;
+  if (submitBtn) {
+    submitBtn.disabled = submitting;
+  }
+};
+
+const handleFormSubmit = async (event) => {
   event.preventDefault();
+  if (state.isSubmitting) return;
+
   formSuccessEl.textContent = "";
+  formSuccessEl.style.color = "";
 
   const isNameValid = validateName();
   const isEmailValid = validateEmail();
   const isMessageValid = validateMessage();
 
-  if (isNameValid && isEmailValid && isMessageValid) {
-    formSuccessEl.textContent = "문의가 정상적으로 접수되었습니다.";
-    contactForm.reset();
+  if (!isNameValid || !isEmailValid || !isMessageValid) {
+    return;
+  }
+
+  const payload = {
+    name: nameInput.value.trim(),
+    email: emailInput.value.trim(),
+    message: messageInput.value.trim(),
+    _subject: `[포트폴리오 문의] ${nameInput.value.trim()}님으로부터 온 메시지`,
+    _captcha: "false",
+  };
+
+  setSubmittingState(true);
+  formSuccessEl.style.color = "";
+  formSuccessEl.textContent = "이메일을 전송 중입니다...";
+
+  try {
+    const response = await fetch(FORM_ENDPOINT, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json",
+      },
+      body: JSON.stringify(payload),
+    });
+
+    const data = await response.json().catch(() => ({}));
+
+    if (response.ok && (data.success === "true" || data.success === true || response.status === 200)) {
+      formSuccessEl.style.color = "";
+      formSuccessEl.textContent = "문의가 정상적으로 발송되었습니다.";
+      contactForm.reset();
+    } else {
+      formSuccessEl.style.color = "#d93025";
+      formSuccessEl.textContent =
+        data.message || "메일 발송에 실패했습니다. 잠시 후 다시 시도해주세요.";
+    }
+  } catch (error) {
+    formSuccessEl.style.color = "#d93025";
+    formSuccessEl.textContent = "네트워크 오류로 메일을 보내지 못했습니다. 잠시 후 다시 시도해주세요.";
+  } finally {
+    setSubmittingState(false);
   }
 };
 
