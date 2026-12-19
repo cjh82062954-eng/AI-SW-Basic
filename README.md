@@ -65,3 +65,57 @@ const/let과 addEventListener 기반으로 작성했습니다. ① localStorage�
 상태: 데이터 및 로딩/오류/입력 상태 정의.
 이벤트: 사용자 입력·제출이나 마운트 시 핸들러가 실행되어 유효성 검사·요청 후 상태 변경.
 렌더링: 바뀐 상태를 기준으로 DOM을 다시 그려 결과 반영.
+
+
+>. HTML, CSS, JS 파일 분리 이유와 역할
+분리 이유: 관심사 분리(SoC)를 통해 구조·스타일·동작을 독립적으로 수정하고, 브라우저 캐싱(CSS/JS 재사용)과 협업 충돌 방지를 위해서입니다.
+역할 구분:
+index.html: 문서 뼈대, 시맨틱 영역, 접근성 속성, DOM 요소 ID/클래스 정의
+css/style.css: 디자인 토큰(:root), 레이아웃, 반응형 미디어 쿼리, 테마·상태별 시각 표현
+js/main.js: 상태 관리, 이벤트 핸들러, GitHub API 호출, 유효성 검사, 비동기 폼 전송
+
+> 시맨틱 태그(header, nav, main, section, footer) 선택 기준
+문서의 역할과 아웃라인을 기계와 보조기기(스크린 리더)가 이해할 수 있도록 선택합니다.
+header: 로고·내비게이션이 모인 상단 영역
+nav: 페이지 이동 링크 모음(모바일 토글 대상 포함)
+main:페이지 핵심 콘텐츠의 유일한 주 영역
+section: 소개, 스킬, 프로젝트, 문의 등 주제별 블록
+footer: 저작권·부가 정보 영역
+
+>CSS 변수(:root) 관리의 이점
+색상·간격·폰트·그림자 등을 한곳에 모아 일관성을 유지합니다.
+다크/라이트 모드 전환 시 [data-theme="dark"]에서 변수 값만 덮어쓰면 되므로 컴포넌트별 스타일 중복을 줄입니다.
+디자인 변경 시 전역 탐색·치환보다 안전하고 유지보수가 쉽습니다.
+
+>onclick 인라인 속성 대신 addEventListener를 쓴 이유
+구분	인라인 onclick	addEventListener
+관심사 분리	HTML에 JS 코드가 섞임	마크업과 동작 코드가 분리됨
+핸들러 등록	요소당 1개만 덮어쓰기 쉬움	동일 이벤트에 여러 리스너 등록 가능
+스코프·유지보수	전역 스코프 의존성 증가	모듈/클로저 문맥 유지, removeEventListener로 해제 가능
+
+> “이벤트 → 상태 변경 → 화면 업데이트” 흐름 (다크 모드 예시)
+이벤트: #themeToggleBtn 클릭 이벤트가 발생합니다.
+상태 변경: state.theme을 "light"/"dark"로 토글하고 applyTheme(nextTheme)를 호출해 data-theme 속성, localStorage, state.theme을 갱신합니다.
+화면 업데이트: 버튼 라벨(다크 모드 ↔ 라이트 모드)과 아이콘 클래스가 바뀌고, CSS 변수가 전환되면서 전체 화면 색상이 반영됩니다.
+
+>async/await + try/catch로 API 호출 성공/실패 분기
+요청 시작 전 state.projectsStatus = "loading"으로 설정해 로딩 UI를 먼저 그립니다.
+fetch() 후 !response.ok면 명시적으로 Error를 던져 catch로 넘깁니다.
+정상 응답이면 빈 배열 여부를 검사해 "empty" 또는 "success"로 분기하고, 예외/네트워크 오류는 catch에서 "error"와 errorMessage를 저장한 뒤 재시도 버튼이 달린 UI를 렌더링합니다.
+
+>배열 메서드로 GitHub 데이터를 카드 UI로 변환하는 과정
+필요 시 filter로 비공개·포크·불필요 저장소를 걸러냅니다(현재 코드에서는 fetchGitHubProjects에서 받은 배열을 기준으로 진행).
+map으로 각 repo 객체에서 name, description, language, stargazers_count, html_url을 구조 분해해 카드 HTML 문자열로 변환합니다.
+join("")으로 합친 뒤 #projectsGrid에 주입합니다.
+
+> Flexbox vs Grid 적용 기준
+Flexbox(1차원): 한 축 정렬이나 유동적 줄바꿈이 필요한 곳(헤더 메뉴, 메타 정보 줄, 버튼 그룹, 카드 내부 세로 배치 등)에 적합합니다.
+Grid(2차원): 행과 열을 동시에 맞추는 영역(프로젝트 카드 목록 그리드, 반응형 컬럼 수 전환 등)에 적합합니다.
+
+> state 객체를 따로 둔 이유 (단순 변수 대신)
+관련 값(theme, isMenuOpen, projectsStatus, projects, errorMessage, isSubmitting)을 한곳에 묶어 현재 화면 스냅샷을 한눈에 파악할 수 있습니다.
+전역에 흩어진 변수보다 네임스페이스 충돌이 적고, 상태 전이 규칙이나 디버깅 로그·직렬화를 일관되게 다루기 쉽습니다.
+
+> 반응형 디자인에서 “모바일 퍼스트”를 택한 이유
+작은 화면(모바일)의 기본 레이아웃·가독성을 먼저 확보한 뒤 min-width 미디어 쿼리로 데스크톱 확장을 쌓는 편이 구조가 단순합니다.
+모바일에서 불필요한 장식·무거운 리소스를 덜어내기 쉽고, 실제 접속 환경에서 깨짐을 초기에 잡을 수 있습니다.
