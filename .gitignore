@@ -2,3 +2,8 @@ __pycache__/
 *.py[cod]
 data/
 *.csv
+.vs/
+*.slnx
+*.pyproj
+*.suo
+*.vsidx
