@@ -1,3 +1,5 @@
+실핼 링크
+[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/cjh82062954-eng/AI-SW-Basic)
 
 >실행 방법
 - `update` 방식: 옵션 기반(`update -id <id> [-date ...] [-amount ...] ...`)
