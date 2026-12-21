@@ -9,3 +9,4 @@ Python 3.10+ 표준 라이브러리만 사용하는 파일 기반 콘솔 가계�
 
 ## CSV 스키마 (UTF-8, 헤더 포함)
 `date`, `type`(income/expense), `category`, `amount`(양수 정수), `memo`(선택), `tags`(쉼표 구분, 선택)
+
