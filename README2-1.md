@@ -9,6 +9,20 @@
 - `categories.jsonl`: 카테고리 목록
 - `budgets.jsonl`: 월별 예산
 
+>실행 화면
+-오류 출력(예시) 화면/add(거래 추가) 화면
+<img width="643" height="253" alt="image" src="https://github.com/user-attachments/assets/a7bc009a-0de7-475f-be98-a71547bfcc9d" />
+<img width="447" height="185" alt="image" src="https://github.com/user-attachments/assets/062a55a9-f636-4b0e-92f4-888acc63bc65" />
+
+-list(거래 목록) 화면
+<img width="948" height="89" alt="image" src="https://github.com/user-attachments/assets/01123c4a-6d95-43be-a352-089652eadebe" />
+
+-category(카테고리 관리) 화면
+<img width="684" height="285" alt="image" src="https://github.com/user-attachments/assets/2dbc24ec-bebc-49f2-b58b-2e52dd11f3b8" />
+
+-budget + summary(예산 + 월별 요약) 화면
+<img width="954" height="282" alt="image" src="https://github.com/user-attachments/assets/7ac67e24-60a0-428a-9c99-c66bea3608b3" />
+
 >storage.py — 파일 영구 저장 및 스트리밍 I/O 계층
 디스크와 직접 접촉하는 가장 아래쪽 인프라 계층입니다. 도메인 규칙(예산 초과 여부, 카테고리 교체 정책 등)은 알지 못하고 읽기·쓰기·직렬화·스트리밍만 담당합니다.
 -핵심 역할
