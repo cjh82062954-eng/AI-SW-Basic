@@ -345,3 +345,4 @@ class BudgetStore(BaseJsonlStore):
 
     def get_budget(self, month: str) -> int | None:
         return self.load_all().get(validate_month(month))
+# storage update # storage update
