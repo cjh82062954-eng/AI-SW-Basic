@@ -349,3 +349,4 @@ initTheme();
 handleScroll();
 initScrollReveal();
 fetchGitHubProjects();
+// js update
