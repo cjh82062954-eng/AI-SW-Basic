@@ -28,6 +28,11 @@ LocalStack을 사용해서 실행
 >정리한 뒤 CloudTrail 이벤트 기록에서 자기 인스턴스의 생성과 종료 이벤트를 찾은 화면
 <img width="1103" height="101" alt="image" src="https://github.com/user-attachments/assets/65d78a2e-e95f-43eb-9c87-71b2e32f02de" />
 
+>call_once.py역힐
+-중복 실행 차단: 여러 스레드가 동시에 진입해도 콜백을 한 번만 수행합니다.
+-초기화 완료 동기화(Happens-Before): 먼저 도착한 스레드가 초기화를 끝내기 전에 다른 스레드가 "초기화 끝남"으로 오인해 미완성 객체를 읽는 일을 막습니다.
+-안전한 지연 초기화(Lazy Init): 전역 설정, DB 커넥션 풀, SDK 클라이언트, 싱글톤을 처음 필요한 시점에 안전하게 만들 때 씁니다. 
+
 >과제 목표 answer
 1. 실습용 IAM 사용자 접근 및 리전 지정
 루트 계정은 과도한 권한과 보안 위험이 있어 일상 작업에는 쓰지 않고, 최소 권한의 IAM 사용자(practice-user)로 분리합니다. 리전은 실제 AWS에서는 서울(ap-northeast-2)처럼 물리적 데이터센터 단위로 지정하며, sts get-caller-identity로 현재 주체(Account/ARN)를 확인합니다.
