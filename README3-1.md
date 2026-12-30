@@ -10,6 +10,11 @@
 
 LocalStack을 사용해서 실행
 
+>Loccalstack역할
+-함수 호출마다 지역 변수와복귀 주소를 담는 스레드별 메모리 여역.호출 시 프레임 할당,반환 시 즉시 회수
+>call_once.py역할
+-여러 스레드가 와도 초기화 함수를 딱 한 번만 실행하고 완료를 동기화하는 장치.원자적 상태(미완료->진행 중->완료)와 대기로 중복 실행과 레이스르 막음.
+
 >콘솔에 실습용 IAM 사용자로 접근한 것을 확인한 화면
 <img width="390" height="103" alt="image" src="https://github.com/user-attachments/assets/9fd95e5f-b1e1-4c82-b07d-dafb71c73876" />
 
