@@ -16,7 +16,7 @@ bash setup-nginx.sh
 bash verify.sh
 
 >아키텍처 다이어그램(ASCII 스케치)
-<img width="525" height="322" alt="image" src="https://github.com/user-attachments/assets/863a8793-8f5d-493b-8d16-dc86d64ba238" />
+<img width="525" height="322" alt="image" src="https://github.com/user-attachments/assets/863a8793-8f5d-493b-8d16-dc86d64ba238"/>
 
 >외부 접속 예시 (A/B 택 1) (A) 브라우저 주소창 (http://x.x.x.x) 화면 출력(예시) Welcome to nginx! 또는 Hello Cloud (B) 헬스체크 호출 (GET http://x.x.x.x/health) 응답(예시) 200 OK OK
 -B를 선택
