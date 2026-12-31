@@ -38,25 +38,43 @@ LocalStack을 사용해서 실행
 -초기화 완료 동기화(Happens-Before): 먼저 도착한 스레드가 초기화를 끝내기 전에 다른 스레드가 "초기화 끝남"으로 오인해 미완성 객체를 읽는 일을 막습니다.
 -안전한 지연 초기화(Lazy Init): 전역 설정, DB 커넥션 풀, SDK 클라이언트, 싱글톤을 처음 필요한 시점에 안전하게 만들 때 씁니다. 
 
+-조작별 생성 자원 구분(직접 생성 vs 동반 생성)
+직접 생성: VPC, Subnet, Internet Gateway(IGW), Security Group, EC2 인스턴스(로컬 에뮬레이션에서는 localstack-test 컨테이너 등).
+동반 생성: 루트 EBS 볼륨, ENI(네트워크 인터페이스), 기본 보안그룹(default) 참조.
+
+-정리 전후 자원 목록 차이 표 작성
+"누락 없음"은 정리 전·후 ID 목록과 개수를 대조해 판단합니다. 인스턴스는 terminated(또는 미존재), 잔여 EBS 볼륨 0, 커스텀 SG/VPC 제거 후 default만 남았는지 정리 전 / 생성 직후 / 삭제 후 표로 비교합니다.
+
+-자원별 과금 시작·종료 시점 분리
+EC2: running부터 terminated까지 컴퓨팅 과금(stop 시 컴퓨팅은 멈추나 연결 스토리지는 남을 수 있음).
+EBS: 생성·할당 시점부터 삭제(delete) 완료 시점까지 용량 기준 과금.
+
+Elastic IP(EIP): 할당 후 미연결 상태 등 정책 조건에 따라 요금이 발생하므로 연결 해제 및 Release까지 확인해야 종료됩니다.
 >과제 목표 answer
 1. 실습용 IAM 사용자 접근 및 리전 지정
 루트 계정은 과도한 권한과 보안 위험이 있어 일상 작업에는 쓰지 않고, 최소 권한의 IAM 사용자(practice-user)로 분리합니다. 리전은 실제 AWS에서는 서울(ap-northeast-2)처럼 물리적 데이터센터 단위로 지정하며, sts get-caller-identity로 현재 주체(Account/ARN)를 확인합니다.
 
 2. EC2 인스턴스 생성 및 키페어 원격 접속
 인스턴스 생성 시 발급한 비대칭 키페어(.pem)로 본인 확인을 거치고, 개인키 권한을 chmod 400 practice-key.pem으로 잠근 뒤 ssh -i practice-key.pem ubuntu@<공인IP>로 접속합니다. 접속 후에는 hostname, whoami로 원격 호스트와 사용자 컨텍스트를 검증합니다.
+OS(Ubuntu) 선택 이유: LTS 패키지 유지보수성과 실습 문서·명령어 호환성이 높기 때문입니다.
+웹서버(Nginx) 선택 이유: 정적 응답 제공과 리버스 프록시 설정이 단순하고 메모리 오버헤드가 작기 때문입니다.
 
-3. 인스턴스 내 웹 서버 구동 및 응답 확인
+4. 인스턴스 내 웹 서버 구동 및 응답 확인
 설명 포인트: 서버 내부에서 Nginx 같은 웹 서버를 기동한 뒤 curl -sI http://localhost로 HTTP/1.1 200 OK, Server, Content-Type 헤더를 확인해 리스닝 상태와 기본 응답 경로를 검증합니다.
 로컬 대체 맥락: localhost:80이 닫혀 있을 때 Connection refused가 난 원인을 curl -v와 ss -tulpn으로 좁혔고, WSL2 내 서비스 기동 또는 포트 매핑 확인으로 연결 여부를 구분했습니다.
+<img width="956" height="200" alt="image" src="https://github.com/user-attachments/assets/8937317a-5a40-4822-827d-a458d69a6e7e" />
 
-4. AI API 호출 및 환경변수 기반 키 관리
+
+6. AI API 호출 및 환경변수 기반 키 관리
 설명 포인트: API 키를 코드나 저장소에 하드코딩하지 않고 AI_API_KEY(또는 GEMINI_API_KEY) 환경변수로 주입합니다. 검증 시에는 키 원문 대신 printenv | grep -c AI_API_KEY로 존재 여부만 확인하고, call_once.py로 단일 요청의 상태 코드(200)와 응답 본문을 기록합니다.
 로컬 대체 맥락: AWS 자원 에뮬레이션과 별개로 실제 Gemini API 엔드포인트(gemini-3.5-flash-lite) 호출로 200 OK 응답을 확인했습니다.
+<img width="622" height="63" alt="image" src="https://github.com/user-attachments/assets/9555f39d-dc48-4bf3-a4c2-a206944d5c30" />
 
-5. 자원 추적·정리(잔여 확인) 및 과금 시점
+
+8. 자원 추적·정리(잔여 확인) 및 과금 시점
 설명 포인트: 생성한 인스턴스·볼륨·보안그룹을 목록으로 추적한 뒤 terminate-instances로 종료하고, shutting-down → terminated 전이, 볼륨 수 0, 기본 보안그룹(default)만 남았는지 재확인합니다.
 
-6. 오류 메시지 기반 원인 좁히기 및 페어 기록
+9. 오류 메시지 기반 원인 좁히기 및 페어 기록
 설명 포인트: 실패 지점의 원문 메시지(Connection refused, UnknownEndpoint, shutting-down 등)를 먼저 고정하고, 네트워크/포트/에뮬레이터 지원 범위 중 어디에 해당하는지 가설을 좁힌 뒤 실행한 조치와 결과를 한 쌍으로 기록합니다.
 기록 템플릿:
 오류: curl: (7) Failed to connect to localhost port 80 ... Connection refused
