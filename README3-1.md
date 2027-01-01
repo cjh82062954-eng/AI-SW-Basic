@@ -1,6 +1,6 @@
 3-1 클라우드에 내 작업 공간 만들고 AI 붙여 보기
 
-대전 리전(`ap-northeast-2`)에서 IAM 사용자 접속, EC2 `t3.micro`, Nginx 응답, Python 표준 라이브러리 AI API 호출, 자원 정리 및 CloudTrail 확인을 진행했습니다.
+서울 리전(`ap-northeast-2`)에서 IAM 사용자 접속, EC2 `t3.micro`, Nginx 응답, Python 표준 라이브러리 AI API 호출, 자원 정리 및 CloudTrail 확인을 진행했습니다.
 
 >구성 파일
 - `call_once.py`: 환경변수(`AI_API_KEY`) 기반 AI API 호출 스크립트
@@ -8,15 +8,11 @@
 - `docs/cleanup-checklist.md`: 자원 점검 및 정리 체크리스트
 - `docs/troubleshooting.md`: 오류 및 조치 기록
 
-LocalStack을 사용해서 실행
-
->Loccalstack역할
--함수 호출마다 지역 변수와복귀 주소를 담는 스레드별 메모리 여역.호출 시 프레임 할당,반환 시 즉시 회수
 >call_once.py역할
 -여러 스레드가 와도 초기화 함수를 딱 한 번만 실행하고 완료를 동기화하는 장치.원자적 상태(미완료->진행 중->완료)와 대기로 중복 실행과 레이스르 막음.
 
 >콘솔에 실습용 IAM 사용자로 접근한 것을 확인한 화면
-<img width="390" height="103" alt="image" src="https://github.com/user-attachments/assets/9fd95e5f-b1e1-4c82-b07d-dafb71c73876" />
+<img width="1832" height="511" alt="image" src="https://github.com/user-attachments/assets/6618d02c-5497-4a13-b02a-286691e5a30b" />
 
 >인스턴스에 접속해 안이라는 것을 확인한 출력
 <img width="603" height="123" alt="image" src="https://github.com/user-attachments/assets/fd588536-307b-433d-95e9-fc7da0ca94ee" />
