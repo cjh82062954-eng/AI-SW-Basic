@@ -12,9 +12,8 @@
 -여러 스레드가 와도 초기화 함수를 딱 한 번만 실행하고 완료를 동기화하는 장치.원자적 상태(미완료->진행 중->완료)와 대기로 중복 실행과 레이스르 막음.
 
 >콘솔에 실습용 IAM 사용자로 접근한 것을 확인한 화면
-<img width="1832" height="511" alt="image" src="https://github.com/user-attachments/assets/6618d02c-5497-4a13-b02a-286691e5a30b" />
+<img width="468" height="82" alt="image" src="https://github.com/user-attachments/assets/87cdabe0-eb41-4bdc-af7f-754dffc7bdc7" />
 
->인스턴스에 접속해 안이라는 것을 확인한 출력
 <img width="603" height="123" alt="image" src="https://github.com/user-attachments/assets/fd588536-307b-433d-95e9-fc7da0ca94ee" />
 
 >인스턴스 안에서 웹 서버가 응답한 출력
