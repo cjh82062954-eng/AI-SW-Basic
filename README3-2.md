@@ -8,155 +8,143 @@
 - `setup-nginx.sh`: Nginx 설정 및 시작 스크립트
 - `verify.sh`: 서비스 및 응답 검증 스크립트
 
+구글 클라우드를 통해 실습
+
 >아키텍처 다이어그램(ASCII 스케치)
-<img width="525" height="322" alt="image" src="https://github.com/user-attachments/assets/863a8793-8f5d-493b-8d16-dc86d64ba238"/>
+<img width="680" height="313" alt="image" src="https://github.com/user-attachments/assets/daff7877-448c-437a-934c-938e2f9ba36c" />
 
 >외부 접속 예시 (A/B 택 1) (A) 브라우저 주소창 (http://x.x.x.x) 화면 출력(예시) Welcome to nginx! 또는 Hello Cloud (B) 헬스체크 호출 (GET http://x.x.x.x/health) 응답(예시) 200 OK OK
 -B를 선택
-<img width="941" height="202" alt="image" src="https://github.com/user-attachments/assets/6a9c80d1-ee1b-40f3-80f0-36c0bde2b51f" />
+<img width="1046" height="193" alt="image" src="https://github.com/user-attachments/assets/d924e427-8117-40da-9393-3f5b1c9cd2b7" />
 
 >트러블슈팅 보고서 템플릿 
-1. 증상 (Symptom)
-- `bash verify.sh 3.35.x.x` 실행 시 아래와 같은 오류 발생
-  curl: (6) Could not resolve host: 3.35.x.x
-2. 원인 (Root Cause)
-- 실제 EC2 퍼블릭 IPv4 주소 대신 문서의 예시용 자리표시자(`3.35.x.x`)를 그대로 인자로 전달하여 DNS 조회가 실패함.
-3. 조치 (Action Taken)
-- AWS EC2 콘솔(인스턴스 목록)에서 실제 실행 중인(`running`) 인스턴스의 퍼블릭 IPv4 주소를 확인.
-- 실제 IP로 `bash verify.sh <실제_퍼블릭IP>`를 재실행하여 HTTP 응답(`200 OK`) 여부 검증.
-4. 재발 방지 (Prevention)
-- `verify.sh` 상단에 IPv4 형식 검증 로직을 추가해 자리표시자(`x.x.x.x`)나 빈 값 입력 시 즉시 안내 메시지를 출력하고 종료하도록 개선.
+외부 /health 호출 타임아웃 (curl: (28) Failed to connect)
+증상: WSL2 Ubuntu에서 curl -i http://35.216.75.216/health 실행 시 80번 포트 연결 실패(타임아웃).
+외부 /health 호출 타임아웃 (curl: (28) Failed to connect)
+증상: WSL2 Ubuntu에서 curl -i http://35.216.75.216/health 실행 시 80번 포트 연결 실패(타임아웃).
+원인 확인: VM 내부 SSH에서 systemctl status nginx 및 curl -i http://127.0.0.1/health가 200 OK를 반환하므로 앱/Nginx는 정상이고, GCP VPC 방화벽 인바운드 TCP 80 규칙이 미적용 상태였음.
+조치: VPC 네트워크 방화벽에서 allow-http-80 규칙(인그레스, 허용, 소스 0.0.0.0/0, tcp:80) 생성 후 재검증.
+결과: curl -i --max-time 5 http://35.216.75.216/health에서 HTTP/1.1 200 OK 및 OK 확인.
+<img width="1049" height="193" alt="image" src="https://github.com/user-attachments/assets/46a49c30-fc34-45d4-beb5-181250311b52" />
 
 >리소스 정리 체크리스트
 -EC2 인스턴스 Terminated 확인
-<img width="1087" height="98" alt="image" src="https://github.com/user-attachments/assets/f4ec4bea-aa26-434a-8a44-50583c68a178" />
+<img width="1005" height="76" alt="image" src="https://github.com/user-attachments/assets/37a066c0-5016-45a3-bf88-b8e60a0120ad" />
 
 -EBS 볼륨(미사용 포함) 삭제 확인
-<img width="1092" height="101" alt="image" src="https://github.com/user-attachments/assets/83504d55-788e-4011-8b75-65b612677480" />
+<img width="1009" height="296" alt="image" src="https://github.com/user-attachments/assets/0355da56-3ec3-4bd0-8e95-1ced312b2030" />
 
 -Elastic IP Release 확인(할당했다면)
-<img width="1008" height="85" alt="image" src="https://github.com/user-attachments/assets/b46c38e8-c8e1-4f88-a0ec-c475f59b77ec" />
+<img width="1000" height="160" alt="image" src="https://github.com/user-attachments/assets/8a5867d0-fd18-47cb-bccd-05e3292c0dd3" />
 
 -Internet Gateway Detach 및 삭제 확인
-<img width="1066" height="119" alt="image" src="https://github.com/user-attachments/assets/ad767971-f1f5-4422-b45e-93c607ad0738" />
+<img width="1014" height="390" alt="image" src="https://github.com/user-attachments/assets/3e065626-23f2-4c57-bb9e-18d8125e7b19" />
 
 -VPC 및 Subnet/Route Table 삭제 확인
 VPC
-<img width="942" height="440" alt="image" src="https://github.com/user-attachments/assets/0f1b0c33-afe8-4298-b17e-72e28e08953d" />
+<img width="938" height="61" alt="image" src="https://github.com/user-attachments/assets/936b17f0-75e2-4e57-89eb-41c8028097dd" />
 서브넷
-edern@DESKTOP-V60E01R:/mnt/c/Users/user/Desktop/Basic$ aws ec2 describe-subnets --output table
---------------------------------------------------------------------------------------------------------------
-|                                               DescribeSubnets                                              |
-+------------------------------------------------------------------------------------------------------------+
-||                                                  Subnets                                                 ||
-|+------------------------------+---------------------------------------------------------------------------+|
-||  AssignIpv6AddressOnCreation |  False                                                                    ||
-||  AvailabilityZone            |  ap-northeast-2a                                                          ||
-||  AvailabilityZoneId          |  apne2-az1                                                                ||
-||  AvailableIpAddressCount     |  4091                                                                     ||
-||  CidrBlock                   |  172.31.0.0/20                                                            ||
-||  DefaultForAz                |  True                                                                     ||
-||  EnableDns64                 |  False                                                                    ||
-||  Ipv6Native                  |  False                                                                    ||
-||  MapPublicIpOnLaunch         |  True                                                                     ||
-||  OwnerId                     |  000000000000                                                             ||
-||  State                       |  available                                                                ||
-||  SubnetArn                   |  arn:aws:ec2:ap-northeast-2:000000000000:subnet/subnet-a4d9a8f04e948fa95  ||
-||  SubnetId                    |  subnet-a4d9a8f04e948fa95                                                 ||
-||  VpcId                       |  vpc-62237beaa3a956134                                                    ||
-|+------------------------------+---------------------------------------------------------------------------+|
-|||                                      PrivateDnsNameOptionsOnLaunch                                     |||
-||+-------------------------------------------------------------------------------+------------------------+||
-|||  EnableResourceNameDnsAAAARecord                                              |  False                 |||
-|||  EnableResourceNameDnsARecord                                                 |  False                 |||
-|||  HostnameType                                                                 |  ip-name               |||
-||+-------------------------------------------------------------------------------+------------------------+||
-||                                                  Subnets                                                 ||
-|+------------------------------+---------------------------------------------------------------------------+|
-||  AssignIpv6AddressOnCreation |  False                                                                    ||
-||  AvailabilityZone            |  ap-northeast-2b                                                          ||
-||  AvailabilityZoneId          |  apne2-az2                                                                ||
-||  AvailableIpAddressCount     |  4091                                                                     ||
-||  CidrBlock                   |  172.31.16.0/20                                                           ||
-||  DefaultForAz                |  True                                                                     ||
-||  EnableDns64                 |  False                                                                    ||
-||  Ipv6Native                  |  False                                                                    ||
-||  MapPublicIpOnLaunch         |  True                                                                     ||
-||  OwnerId                     |  000000000000                                                             ||
-||  State                       |  available                                                                ||
-||  SubnetArn                   |  arn:aws:ec2:ap-northeast-2:000000000000:subnet/subnet-08f7e876fee52dede  ||
-||  SubnetId                    |  subnet-08f7e876fee52dede                                                 ||
-||  VpcId                       |  vpc-62237beaa3a956134                                                    ||
-|+------------------------------+---------------------------------------------------------------------------+|
-|||                                      PrivateDnsNameOptionsOnLaunch                                     |||
-||+-------------------------------------------------------------------------------+------------------------+||
-|||  EnableResourceNameDnsAAAARecord                                              |  False                 |||
-|||  EnableResourceNameDnsARecord                                                 |  False                 |||
-|||  HostnameType                                                                 |  ip-name               |||
-||+-------------------------------------------------------------------------------+------------------------+||
-||                                                  Subnets                                                 ||
-|+------------------------------+---------------------------------------------------------------------------+|
-||  AssignIpv6AddressOnCreation |  False                                                                    ||
-||  AvailabilityZone            |  ap-northeast-2c                                                          ||
-||  AvailabilityZoneId          |  apne2-az3                                                                ||
-||  AvailableIpAddressCount     |  4091                                                                     ||
-||  CidrBlock                   |  172.31.32.0/20                                                           ||
-||  DefaultForAz                |  True                                                                     ||
-||  EnableDns64                 |  False                                                                    ||
-||  Ipv6Native                  |  False                                                                    ||
-||  MapPublicIpOnLaunch         |  True                                                                     ||
-||  OwnerId                     |  000000000000                                                             ||
-||  State                       |  available                                                                ||
-||  SubnetArn                   |  arn:aws:ec2:ap-northeast-2:000000000000:subnet/subnet-d350241bd0a3604ad  ||
-||  SubnetId                    |  subnet-d350241bd0a3604ad                                                 ||
-||  VpcId                       |  vpc-62237beaa3a956134                                                    ||
-|+------------------------------+---------------------------------------------------------------------------+|
-|||                                      PrivateDnsNameOptionsOnLaunch                                     |||
-||+-------------------------------------------------------------------------------+------------------------+||
-|||  EnableResourceNameDnsAAAARecord                                              |  False                 |||
-|||  EnableResourceNameDnsARecord                                                 |  False                 |||
-|||  HostnameType                                                                 |  ip-name               |||
-||+-------------------------------------------------------------------------------+------------------------+||
-||                                                  Subnets                                                 ||
-|+------------------------------+---------------------------------------------------------------------------+|
-||  AssignIpv6AddressOnCreation |  False                                                                    ||
-||  AvailabilityZone            |  ap-northeast-2d                                                          ||
-||  AvailabilityZoneId          |  apne2-az4                                                                ||
-||  AvailableIpAddressCount     |  4091                                                                     ||
-||  CidrBlock                   |  172.31.48.0/20                                                           ||
-||  DefaultForAz                |  True                                                                     ||
-||  EnableDns64                 |  False                                                                    ||
-||  Ipv6Native                  |  False                                                                    ||
-||  MapPublicIpOnLaunch         |  True                                                                     ||
-||  OwnerId                     |  000000000000                                                             ||
-||  State                       |  available                                                                ||
-||  SubnetArn                   |  arn:aws:ec2:ap-northeast-2:000000000000:subnet/subnet-38add2189170f69a6  ||
-||  SubnetId                    |  subnet-38add2189170f69a6                                                 ||
-||  VpcId                       |  vpc-62237beaa3a956134                                                    ||
-|+------------------------------+---------------------------------------------------------------------------+|
-|||                                      PrivateDnsNameOptionsOnLaunch                                     |||
-||+-------------------------------------------------------------------------------+------------------------+||
-|||  EnableResourceNameDnsAAAARecord                                              |  False                 |||
-|||  EnableResourceNameDnsARecord                                                 |  False                 |||
-|||  HostnameType                                                                 |  ip-name               |||
-||+-------------------------------------------------------------------------------+------------------------+||
+edern@DESKTOP-V60E01R:/mnt/c/Users/user/Desktop/Basic$ gcloud compute networks subnets list --filter="network:default"
+NAME     REGION                   NETWORK  RANGE          STACK_TYPE  IPV6_ACCESS_TYPE  INTERNAL_IPV6_PREFIX  EXTERNAL_IPV6_PREFIX  UTILIZATION_DETAILS
+default  us-central1              default  10.128.0.0/20  IPV4_ONLY
+default  europe-west1             default  10.132.0.0/20  IPV4_ONLY
+default  us-west1                 default  10.138.0.0/20  IPV4_ONLY
+default  asia-east1               default  10.140.0.0/20  IPV4_ONLY
+default  us-east1                 default  10.142.0.0/20  IPV4_ONLY
+default  asia-northeast1          default  10.146.0.0/20  IPV4_ONLY
+default  asia-southeast1          default  10.148.0.0/20  IPV4_ONLY
+default  us-east4                 default  10.150.0.0/20  IPV4_ONLY
+default  australia-southeast1     default  10.152.0.0/20  IPV4_ONLY
+default  europe-west2             default  10.154.0.0/20  IPV4_ONLY
+default  europe-west3             default  10.156.0.0/20  IPV4_ONLY
+default  southamerica-east1       default  10.158.0.0/20  IPV4_ONLY
+default  asia-south1              default  10.160.0.0/20  IPV4_ONLY
+default  northamerica-northeast1  default  10.162.0.0/20  IPV4_ONLY
+default  europe-west4             default  10.164.0.0/20  IPV4_ONLY
+default  europe-north1            default  10.166.0.0/20  IPV4_ONLY
+default  us-west2                 default  10.168.0.0/20  IPV4_ONLY
+default  asia-east2               default  10.170.0.0/20  IPV4_ONLY
+default  europe-west6             default  10.172.0.0/20  IPV4_ONLY
+default  asia-northeast2          default  10.174.0.0/20  IPV4_ONLY
+default  asia-northeast3          default  10.178.0.0/20  IPV4_ONLY
+default  us-west3                 default  10.180.0.0/20  IPV4_ONLY
+default  us-west4                 default  10.182.0.0/20  IPV4_ONLY
+default  asia-southeast2          default  10.184.0.0/20  IPV4_ONLY
+default  europe-central2          default  10.186.0.0/20  IPV4_ONLY
+default  northamerica-northeast2  default  10.188.0.0/20  IPV4_ONLY
+default  asia-south2              default  10.190.0.0/20  IPV4_ONLY
+default  australia-southeast2     default  10.192.0.0/20  IPV4_ONLY
+default  southamerica-west1       default  10.194.0.0/20  IPV4_ONLY
+default  europe-west8             default  10.198.0.0/20  IPV4_ONLY
+default  europe-west9             default  10.200.0.0/20  IPV4_ONLY
+default  us-east5                 default  10.202.0.0/20  IPV4_ONLY
+default  europe-southwest1        default  10.204.0.0/20  IPV4_ONLY
+default  us-south1                default  10.206.0.0/20  IPV4_ONLY
+default  me-west1                 default  10.208.0.0/20  IPV4_ONLY
+default  europe-west12            default  10.210.0.0/20  IPV4_ONLY
+default  me-central1              default  10.212.0.0/20  IPV4_ONLY
+default  europe-west10            default  10.214.0.0/20  IPV4_ONLY
+default  africa-south1            default  10.218.0.0/20  IPV4_ONLY
+default  northamerica-south1      default  10.224.0.0/20  IPV4_ONLY
+default  europe-north2            default  10.226.0.0/20  IPV4_ONLY
+default  asia-southeast3          default  10.232.0.0/20  IPV4_ONLY
 라우팅 테이블
-<img width="1008" height="495" alt="image" src="https://github.com/user-attachments/assets/dd80545f-b0fa-48e2-bbb5-40b0ba35094e" />
+edern@DESKTOP-V60E01R:/mnt/c/Users/user/Desktop/Basic$ gcloud compute routes list --filter="network:default AND priority<1000"
+NAME                              NETWORK  DEST_RANGE     NEXT_HOP  PRIORITY
+default-route-r-02279fda087385ea  default  10.208.0.0/20  default   0
+default-route-r-03a57ee68c88080b  default  10.212.0.0/20  default   0
+default-route-r-0742906272c37428  default  10.128.0.0/20  default   0
+default-route-r-0e7ffd3ae2262c6c  default  10.202.0.0/20  default   0
+default-route-r-1398a0c8927c38d5  default  10.158.0.0/20  default   0
+default-route-r-17d44a143f296077  default  10.198.0.0/20  default   0
+default-route-r-192ac3be505b4f4e  default  10.148.0.0/20  default   0
+default-route-r-264e1c9573f0f242  default  10.192.0.0/20  default   0
+default-route-r-2a6559d24277f9d1  default  10.226.0.0/20  default   0
+default-route-r-2d7ed4d46f9cf838  default  10.200.0.0/20  default   0
+default-route-r-2f7f75ddd814ea21  default  10.214.0.0/20  default   0
+default-route-r-3cf0fd73a0ac1abe  default  10.140.0.0/20  default   0
+default-route-r-45b07362d0d8b9a6  default  10.152.0.0/20  default   0
+default-route-r-4a836e74e8b674d5  default  10.182.0.0/20  default   0
+default-route-r-4c6c80a36526ca1e  default  10.162.0.0/20  default   0
+default-route-r-513381a9f1a92eed  default  10.184.0.0/20  default   0
+default-route-r-5b36582f35901185  default  10.218.0.0/20  default   0
+default-route-r-6cf0388656e61466  default  10.160.0.0/20  default   0
+default-route-r-7cded90f0e7a0bc1  default  10.172.0.0/20  default   0
+default-route-r-a0ebf28a3e37205b  default  10.156.0.0/20  default   0
+default-route-r-a4b5a3073777e6f0  default  10.154.0.0/20  default   0
+default-route-r-a5d92cc1b4257c0d  default  10.132.0.0/20  default   0
+default-route-r-aa551b9ec80b1487  default  10.174.0.0/20  default   0
+default-route-r-b1fb0739ed502287  default  10.190.0.0/20  default   0
+default-route-r-b5b29544583388b9  default  10.194.0.0/20  default   0
+default-route-r-b62cb08eb38ac14b  default  10.210.0.0/20  default   0
+default-route-r-bca1cb723bbc2532  default  10.180.0.0/20  default   0
+default-route-r-c5d3dcdd1ec7a842  default  10.188.0.0/20  default   0
+default-route-r-c628dd58a48a015c  default  10.142.0.0/20  default   0
+default-route-r-c6b963f2bfae9c77  default  10.168.0.0/20  default   0
+default-route-r-c776a3c3acf6e12e  default  10.164.0.0/20  default   0
+default-route-r-c91fdb80774a14e2  default  10.146.0.0/20  default   0
+default-route-r-cbe56ee14e107c58  default  10.224.0.0/20  default   0
+default-route-r-cc247392b838e7d3  default  10.204.0.0/20  default   0
+default-route-r-cd122eba3801dc23  default  10.166.0.0/20  default   0
+default-route-r-d188a85caea3916f  default  10.186.0.0/20  default   0
+default-route-r-d6ff0dadbd22efab  default  10.170.0.0/20  default   0
+default-route-r-d729904afde030ee  default  10.206.0.0/20  default   0
+default-route-r-d8f02dfc50e49411  default  10.178.0.0/20  default   0
+default-route-r-e5dc3c0cd5bde911  default  10.150.0.0/20  default   0
+default-route-r-eb54c271197e451d  default  10.138.0.0/20  default   0
+default-route-r-ebd0b9fff1dd22ff  default  10.232.0.0/20  default   0
 
 -NAT Gateway 삭제 확인
-<img width="1036" height="82" alt="image" src="https://github.com/user-attachments/assets/991ba7c7-ad3c-41d2-8a0f-beb6bf77ac5a" />
+<img width="1014" height="76" alt="image" src="https://github.com/user-attachments/assets/5ade4659-7310-4fa6-85ac-4a9b9b14c5d9" />
 
 -ELB/ALB 삭제 확인
-빈 테이블(또는 미지원 안내 후 통과)이면 ALB/NLB 없음
-<img width="1088" height="45" alt="image" src="https://github.com/user-attachments/assets/7b2eb742-30d0-45ab-9d9e-3ae73333b564" />
+<img width="939" height="80" alt="image" src="https://github.com/user-attachments/assets/48c020b4-31ab-426f-b2ef-d97b9764f134" />
 
 -RDS 삭제 확인
-빈 테이블(또는 미지원 안내 후 통과)이면 DB 인스턴스 없음
-<img width="1088" height="42" alt="image" src="https://github.com/user-attachments/assets/b96e212c-deea-4f0d-ba9d-61102a2d1b5e" />
+<img width="1003" height="154" alt="image" src="https://github.com/user-attachments/assets/837addb3-8473-4979-8165-14ed7c3e9cec" />
 
--iam-least-privilege.json는 관리자 권한(AdministratorAccess) 대신 ap-northeast-2 리전 내 VPC·Subnet·IGW·SG·EC2 조회 및 생성·삭제 작업에 필요한 범위만 허용하도록 설계한 IAM 최소권한 정책 문서입니다.
--nginx-health는 EC2 위 Nginx 웹 서버가 /health 경로 요청에 대해 200 OK와 OK 문자열을 고정 반환하도록 라우팅을 정의하는 설정 파일입니다.
--verify_ec2.sh는 제출 캡처 전에 루트 페이지와 /health 엔드포인트의 HTTP 상태 코드 및 응답 본문을 자동으로 점검해 정상 동작을 빠르게 확인하는 검증 스크립트입니다.
+-모든 리소스 삭제 후 Billing Dashboard에서 과금 항목이 남지 않는지 확인
+<img width="1329" height="562" alt="image" src="https://github.com/user-attachments/assets/ab6f95a4-8a7a-4edf-94f6-ee2f8aa66cae" />
 
 1. VPC, Subnet, Route Table, Internet Gateway 역할과 트래픽 흐름
 VPC (Virtual Private Cloud): 클라우드 안에 만든 나만의 격리된 가상 네트워크 경계입니다. IP 대역(CIDR)을 정의하고 내부 리소스가 놓일 공간을 제공합니다.
