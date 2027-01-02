@@ -33,7 +33,7 @@
 -안전한 지연 초기화(Lazy Init): 전역 설정, DB 커넥션 풀, SDK 클라이언트, 싱글톤을 처음 필요한 시점에 안전하게 만들 때 씁니다. 
 
 -조작별 생성 자원 구분(직접 생성 vs 동반 생성)
-직접 생성: VPC, Subnet, Internet Gateway(IGW), Security Group, EC2 인스턴스(로컬 에뮬레이션에서는 localstack-test 컨테이너 등).
+직접 생성: VPC, Subnet, Internet Gateway(IGW), Security Group, EC2 인스턴스.
 동반 생성: 루트 EBS 볼륨, ENI(네트워크 인터페이스), 기본 보안그룹(default) 참조.
 
 -정리 전후 자원 목록 차이 표 작성
