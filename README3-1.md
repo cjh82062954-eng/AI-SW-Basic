@@ -5,9 +5,7 @@
 >구성 파일
 - `call_once.py`: 환경변수(`AI_API_KEY`) 기반 AI API 호출 스크립트
 - `docs/run-log.md`: 실행 기록
-- `docs/cleanup-checklist.md`: 자원 점검 및 정리 체크리스트
-- `docs/troubleshooting.md`: 오류 및 조치 기록
-
+- 
 >call_once.py역할
 -여러 스레드가 와도 초기화 함수를 딱 한 번만 실행하고 완료를 동기화하는 장치.원자적 상태(미완료->진행 중->완료)와 대기로 중복 실행과 레이스르 막음.
 
@@ -69,8 +67,9 @@ OS(Ubuntu) 선택 이유: LTS 패키지 유지보수성과 실습 문서·명령
 
 8. 자원 추적·정리(잔여 확인) 및 과금 시점
 설명 포인트: 생성한 인스턴스·볼륨·보안그룹을 목록으로 추적한 뒤 terminate-instances로 종료하고, shutting-down → terminated 전이, 볼륨 수 0, 기본 보안그룹(default)만 남았는지 재확인합니다.
+<img width="918" height="82" alt="image" src="https://github.com/user-attachments/assets/436febfd-4707-417d-8c09-aa2e57af4474" />
 
-9. 오류 메시지 기반 원인 좁히기 및 페어 기록
+10. 오류 메시지 기반 원인 좁히기 및 페어 기록
 설명 포인트: 실패 지점의 원문 메시지(Connection refused, UnknownEndpoint, shutting-down 등)를 먼저 고정하고, 네트워크/포트/에뮬레이터 지원 범위 중 어디에 해당하는지 가설을 좁힌 뒤 실행한 조치와 결과를 한 쌍으로 기록합니다.
 기록 템플릿:
 오류: curl: (7) Failed to connect to localhost port 80 ... Connection refused
